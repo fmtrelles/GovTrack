@@ -119,27 +119,6 @@
   min-width: 0;
 }
 
-.aviso {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 14px 24px;
-  background: #fef2f2;
-  color: #b91c1c;
-
-  button {
-    padding: 6px 12px;
-    border: 1px solid #b91c1c;
-    border-radius: 6px;
-    background: white;
-    color: #b91c1c;
-    font: inherit;
-    cursor: pointer;
-  }
-}
-
 .pie {
   padding: 20px;
   border-top: 1px solid #e2e8f0;

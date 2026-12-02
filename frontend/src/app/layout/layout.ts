@@ -1,11 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import {
-  Catalogos,
-  RequerimientoService
-} from '../services/requerimiento.service';
 
 @Component({
   selector: 'app-layout',
@@ -13,41 +8,18 @@ import {
   templateUrl: './layout.html',
   styleUrl: './layout.scss'
 })
-export class Layout implements OnInit {
+export class Layout {
   private readonly auth = inject(AuthService);
-  private readonly servicio = inject(RequerimientoService);
   private readonly router = inject(Router);
 
-  readonly usuario = signal<Catalogos | null>(null);
-  readonly cargando = signal(false);
-  readonly error = signal('');
-
-  ngOnInit(): void {
-    this.cargarUsuario();
-  }
-
-  cargarUsuario(): void {
-    if (this.cargando()) {
-      return;
-    }
-
-    this.error.set('');
-    this.cargando.set(true);
-
-    this.servicio.obtenerCatalogos().pipe(
-      finalize(() => this.cargando.set(false))
-    ).subscribe({
-      next: datos => this.usuario.set(datos),
-      error: () => {
-        this.error.set('No se pudieron cargar los datos de tu cuenta.');
-      }
-    });
-  }
+  readonly usuario = signal(this.auth.obtenerUsuario());
 
   puedeCrear(): boolean {
-    const usuario = this.usuario();
+    return this.auth.tieneRol('SOLICITANTE', 'ADMINISTRADOR');
+  }
 
-    return usuario !== null && this.servicio.puedeCrear(usuario);
+  esAdministrador(): boolean {
+    return this.auth.tieneRol('ADMINISTRADOR');
   }
 
   roles(): string {
@@ -59,10 +31,7 @@ export class Layout implements OnInit {
     };
 
     return this.usuario()?.roles
-      .map(rol => {
-        const nombre = rol.replace(/^ROLE_/, '');
-        return nombres[nombre] ?? nombre;
-      })
+      .map(rol => nombres[rol] ?? rol)
       .join(', ') ?? '';
   }
 

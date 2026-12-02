@@ -1,17 +1,10 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { Login } from './pages/login/login';
-import { Listado } from './pages/requerimientos/listado/listado';
-import { Formulario } from './pages/requerimientos/formulario/formulario';
-import { Detalle } from './pages/requerimientos/detalle/detalle';
 import { Layout } from './layout/layout';
 import { authGuard } from './services/auth.guard';
+import { rolGuard } from './services/rol.guard';
 
 const routes: Routes = [
-  {
-    path: 'login',
-    component: Login
-  },
   {
     path: '',
     component: Layout,
@@ -19,20 +12,18 @@ const routes: Routes = [
     canActivateChild: [authGuard],
     children: [
       {
-        path: 'requerimientos/nuevo',
-        component: Formulario
-      },
-      {
-        path: 'requerimientos/:id/editar',
-        component: Formulario
-      },
-      {
-        path: 'requerimientos/:id',
-        component: Detalle
-      },
-      {
         path: 'requerimientos',
-        component: Listado
+        loadChildren: () => import('./pages/requerimientos/requerimientos-module')
+          .then(modulo => modulo.RequerimientosModule)
+      },
+      {
+        path: 'administracion',
+        canMatch: [rolGuard],
+        data: {
+          roles: ['ADMINISTRADOR']
+        },
+        loadChildren: () => import('./pages/administracion/administracion-module')
+          .then(modulo => modulo.AdministracionModule)
       },
       {
         path: '',

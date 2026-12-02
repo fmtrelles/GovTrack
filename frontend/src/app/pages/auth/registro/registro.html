@@ -1,0 +1,119 @@
+<main class="login">
+  <section class="tarjeta registro">
+    <span class="marca">GovTrack Perú</span>
+
+    <h1>Crear cuenta</h1>
+    <p class="descripcion">
+      Regístrate como solicitante para presentar y dar seguimiento a tus requerimientos.
+    </p>
+
+    <form [formGroup]="formulario" (ngSubmit)="registrar()">
+      <div class="columnas">
+        <div class="campo">
+          <label for="nombres">Nombres</label>
+          <input
+            id="nombres"
+            type="text"
+            formControlName="nombres"
+            autocomplete="given-name"
+            maxlength="100"
+          >
+
+          @if (formulario.controls.nombres.touched && formulario.controls.nombres.invalid) {
+          <small>Ingresa tus nombres.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="apellidos">Apellidos</label>
+          <input
+            id="apellidos"
+            type="text"
+            formControlName="apellidos"
+            autocomplete="family-name"
+            maxlength="100"
+          >
+
+          @if (formulario.controls.apellidos.touched && formulario.controls.apellidos.invalid) {
+          <small>Ingresa tus apellidos.</small>
+          }
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input
+          id="correo"
+          type="email"
+          formControlName="correo"
+          autocomplete="email"
+          placeholder="usuario@govtrack.pe"
+        >
+
+        @if (formulario.controls.correo.touched && formulario.controls.correo.invalid) {
+        <small>Ingresa un correo válido de hasta 150 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="area">Área</label>
+        <select id="area" formControlName="areaId">
+          <option [ngValue]="0">
+            {{ cargandoAreas() ? 'Cargando áreas...' : 'Selecciona tu área' }}
+          </option>
+
+          @for (area of areas(); track area.id) {
+          <option [ngValue]="area.id">{{ area.nombre }}</option>
+          }
+        </select>
+
+        @if (formulario.controls.areaId.touched && formulario.controls.areaId.invalid) {
+        <small>Selecciona el área a la que perteneces.</small>
+        }
+      </div>
+
+      <div class="columnas">
+        <div class="campo">
+          <label for="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          >
+
+          @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+          <small>Debe tener entre 8 y 64 caracteres.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="confirmacion">Confirmar contraseña</label>
+          <input
+            id="confirmacion"
+            type="password"
+            formControlName="confirmacion"
+            autocomplete="new-password"
+          >
+
+          @if (formulario.controls.confirmacion.touched && formulario.hasError('passwordsDistintas')) {
+          <small>Las contraseñas no coinciden.</small>
+          }
+        </div>
+      </div>
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Registrando...' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="alternativa">
+      ¿Ya tienes una cuenta?
+      <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </section>
+</main>

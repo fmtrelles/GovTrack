@@ -1,0 +1,118 @@
+<section>
+  <div class="cabecera">
+    <div>
+      <h2>{{ editando() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+      <p class="texto">
+        @if (editando()) {
+        Deja la contraseña en blanco para conservar la actual.
+        } @else {
+        Registra la cuenta y asigna los roles que tendrá en el sistema.
+        }
+      </p>
+    </div>
+  </div>
+
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+  <p role="status">Cargando formulario...</p>
+  } @else {
+  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="columnas">
+      <div class="campo">
+        <label for="nombres">Nombres</label>
+        <input id="nombres" type="text" formControlName="nombres" maxlength="100">
+
+        @if (formulario.controls.nombres.touched && formulario.controls.nombres.invalid) {
+        <small>Ingresa los nombres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="apellidos">Apellidos</label>
+        <input id="apellidos" type="text" formControlName="apellidos" maxlength="100">
+
+        @if (formulario.controls.apellidos.touched && formulario.controls.apellidos.invalid) {
+        <small>Ingresa los apellidos.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" type="email" formControlName="correo" autocomplete="off">
+
+        @if (formulario.controls.correo.touched && formulario.controls.correo.invalid) {
+        <small>Ingresa un correo válido de hasta 150 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="password">
+          {{ editando() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+        </label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+        >
+
+        @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+        <small>Debe tener entre 8 y 64 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="area">Área</label>
+        <select id="area" formControlName="areaId">
+          <option [ngValue]="0">Selecciona un área</option>
+
+          @for (area of areas(); track area.id) {
+          <option [ngValue]="area.id">{{ area.nombre }}</option>
+          }
+        </select>
+
+        @if (formulario.controls.areaId.touched && formulario.controls.areaId.invalid) {
+        <small>Selecciona el área del usuario.</small>
+        }
+      </div>
+    </div>
+
+    <fieldset class="grupo">
+      <legend>Roles</legend>
+
+      @for (rol of roles(); track rol.id) {
+      <label class="casilla" [title]="rol.descripcion ?? ''">
+        <input
+          type="checkbox"
+          [checked]="tieneRol(rol.id)"
+          (change)="alternarRol(rol.id, $any($event.target).checked)"
+        >
+        {{ rol.nombre }}
+      </label>
+      }
+
+      @if (formulario.controls.rolIds.touched && formulario.controls.rolIds.invalid) {
+      <small>Selecciona al menos un rol.</small>
+      }
+    </fieldset>
+
+    <label class="casilla">
+      <input type="checkbox" formControlName="activo">
+      Usuario activo
+    </label>
+
+    <div class="acciones">
+      @if (!guardando()) {
+      <a class="boton secundario" routerLink="/administracion/usuarios">Cancelar</a>
+      }
+
+      <button type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : editando() ? 'Guardar cambios' : 'Registrar usuario' }}
+      </button>
+    </div>
+  </form>
+  }
+</section>

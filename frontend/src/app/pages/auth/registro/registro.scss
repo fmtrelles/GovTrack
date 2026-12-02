@@ -1,0 +1,35 @@
+.registro {
+  max-width: 560px;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.campo select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: white;
+  color: #0f172a;
+  font: inherit;
+
+  &:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.error {
+  margin: 0 0 20px;
+}
+
+@media (max-width: 520px) {
+  .columnas {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

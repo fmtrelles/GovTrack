@@ -2,16 +2,29 @@
   <a class="volver" routerLink="/requerimientos">Volver al listado</a>
 
   <h1>
+    @if (observado()) {
+    Subsanar requerimiento
+    } @else {
     {{ editando() ? 'Editar requerimiento' : 'Nuevo requerimiento' }}
+    }
   </h1>
 
   <p class="descripcion">
-    @if (editando()) {
+    @if (observado()) {
+    Corrige los datos observados. Al guardar, el requerimiento volverá a revisión.
+    } @else if (editando()) {
     Actualiza los datos del requerimiento.
     } @else {
     El solicitante y su área se asignarán desde tu cuenta.
     }
   </p>
+
+  @if (observado() && observacion()) {
+  <div class="observacion" role="note">
+    <strong>Observación recibida</strong>
+    <p>{{ observacion() }}</p>
+  </div>
+  }
 
   @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
@@ -98,6 +111,8 @@
         {{
         guardando()
         ? 'Guardando...'
+        : observado()
+        ? 'Enviar subsanación'
         : editando()
         ? 'Guardar cambios'
         : 'Registrar requerimiento'

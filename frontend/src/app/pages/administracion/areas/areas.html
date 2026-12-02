@@ -1,0 +1,98 @@
+<section>
+  <div class="cabecera">
+    <div>
+      <h2>Áreas</h2>
+      <p class="texto">Oficinas de la entidad a las que pertenecen los usuarios.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (exito()) {
+  <p class="exito" role="status">{{ exito() }}</p>
+  }
+
+  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() !== null ? 'Editar área' : 'Nueva área' }}</h3>
+
+    <div class="columnas">
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" maxlength="100">
+
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+        <small>Ingresa un nombre de hasta 100 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="siglas">Siglas</label>
+        <input id="siglas" type="text" formControlName="siglas" maxlength="20">
+
+        @if (formulario.controls.siglas.touched && formulario.controls.siglas.invalid) {
+        <small>Usa solo letras y números, hasta 20 caracteres.</small>
+        }
+      </div>
+    </div>
+
+    <label class="casilla">
+      <input type="checkbox" formControlName="activo">
+      Área activa
+    </label>
+
+    <div class="acciones">
+      @if (editandoId() !== null) {
+      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+
+      <button type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : editandoId() !== null ? 'Guardar cambios' : 'Registrar área' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="panel lista">
+    @if (cargando()) {
+    <p class="mensaje" role="status">Cargando áreas...</p>
+    } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Siglas</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (area of areas(); track area.id) {
+        <tr>
+          <td>{{ area.nombre }}</td>
+          <td>{{ area.siglas }}</td>
+          <td>
+            <span class="situacion" [class.inactivo]="!area.activo">
+              {{ area.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div class="botones">
+              <button type="button" class="enlace" (click)="editar(area)">Editar</button>
+              <button type="button" class="enlace peligro" (click)="eliminar(area)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="4" class="mensaje">No hay áreas registradas.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>

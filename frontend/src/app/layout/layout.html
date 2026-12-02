@@ -12,8 +12,6 @@
           <span class="nombre-usuario">{{ datos.nombre }}</span>
           <span class="rol">{{ roles() }}</span>
         </div>
-        } @else if (cargando()) {
-        <span class="rol" role="status">Cargando cuenta...</span>
         }
 
         <button
@@ -47,21 +45,18 @@
         Nuevo requerimiento
       </a>
       }
+
+      @if (esAdministrador()) {
+      <a
+        routerLink="/administracion"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page"
+      >
+        Administración
+      </a>
+      }
     </div>
   </nav>
-
-  @if (error()) {
-  <div class="aviso" role="alert">
-    <span>{{ error() }}</span>
-    <button
-      type="button"
-      [disabled]="cargando()"
-      (click)="cargarUsuario()"
-    >
-      Reintentar
-    </button>
-  </div>
-  }
 
   <div class="vista">
     <router-outlet></router-outlet>

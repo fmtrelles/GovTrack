@@ -3,6 +3,8 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, forkJoin, of } from 'rxjs';
+import { AuthService } from '../../../services/auth.service';
+import { mensajeError } from '../../../services/mensaje-error';
 import {
   Catalogos,
   RequerimientoService
@@ -17,12 +19,15 @@ import {
 export class Formulario implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly servicio = inject(RequerimientoService);
+  private readonly auth = inject(AuthService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   private id: number | null = null;
 
   readonly editando = signal(false);
+  readonly observado = signal(false);
+  readonly observacion = signal('');
   readonly catalogos = signal<Catalogos | null>(null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -63,24 +68,28 @@ export class Formulario implements OnInit {
       catalogos: this.servicio.obtenerCatalogos(),
       requerimiento: this.id !== null
         ? this.servicio.buscarPorId(this.id)
-        : of(null)
+        : of(null),
+      seguimientos: this.id !== null
+        ? this.servicio.listarSeguimientos(this.id)
+        : of([])
     }).pipe(
       finalize(() => this.cargando.set(false))
     ).subscribe({
       next: resultado => {
         const catalogos = resultado.catalogos;
         const item = resultado.requerimiento;
+        const usuario = this.auth.obtenerUsuario();
 
         this.catalogos.set(catalogos);
 
         const autorizado = item
-          ? this.servicio.puedeModificar(catalogos, item)
-          : this.servicio.puedeCrear(catalogos);
+          ? this.servicio.puedeModificar(usuario, item)
+          : this.servicio.puedeCrear(usuario);
 
         this.permitido.set(autorizado);
 
         if (!autorizado) {
-          this.error.set('No tienes permiso para esta operación o el requerimiento ya no está en estado REGISTRADO.');
+          this.error.set('No tienes permiso para esta operación o el requerimiento ya no puede modificarse.');
           return;
         }
 
@@ -100,6 +109,15 @@ export class Formulario implements OnInit {
             prioridadId: prioridad?.id ?? 0
           });
 
+          if (this.servicio.estaEn(item, 'OBSERVADO')) {
+            const ultima = [...resultado.seguimientos]
+              .reverse()
+              .find(seguimiento => seguimiento.observacion);
+
+            this.observado.set(true);
+            this.observacion.set(ultima?.observacion ?? '');
+          }
+
           if (!tipo || !prioridad) {
             this.error.set('El tipo o la prioridad anterior ya no está disponible. Selecciona una opción vigente.');
           }
@@ -111,7 +129,7 @@ export class Formulario implements OnInit {
         } else if (respuesta.status === 403) {
           this.error.set('No tienes permiso para acceder a este requerimiento.');
         } else {
-          this.error.set('No se pudo cargar el formulario. Recarga la página.');
+          this.error.set(mensajeError(respuesta, 'No se pudo cargar el formulario. Recarga la página.'));
         }
       }
     });
@@ -151,17 +169,7 @@ export class Formulario implements OnInit {
         this.router.navigate(['/requerimientos', resultado.id]);
       },
       error: (respuesta: HttpErrorResponse) => {
-        if (respuesta.status === 403) {
-          this.error.set('No tienes permiso para realizar esta operación.');
-        } else if (respuesta.status === 409) {
-          this.error.set('La operación no puede completarse. Comprueba el estado del requerimiento.');
-        } else if (respuesta.status === 404) {
-          this.error.set('El requerimiento o uno de los datos seleccionados ya no existe.');
-        } else if (respuesta.status === 400) {
-          this.error.set('Revisa los datos del formulario y comprueba que tu cuenta y su área estén habilitadas.');
-        } else {
-          this.error.set('No se pudieron guardar los cambios. Comprueba la conexión.');
-        }
+        this.error.set(mensajeError(respuesta, 'No se pudieron guardar los cambios. Comprueba la conexión.'));
       }
     });
   }

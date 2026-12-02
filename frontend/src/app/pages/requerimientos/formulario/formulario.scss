@@ -106,6 +106,22 @@ button {
   border-radius: 8px;
 }
 
+.observacion {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+
+  p {
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+}
+
 @media (max-width: 600px) {
   .contenido {
     padding: 24px 16px;

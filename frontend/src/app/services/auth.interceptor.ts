@@ -2,14 +2,17 @@ import { inject } from '@angular/core';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  const protegida = request.url.startsWith('/api/')
-    && !request.url.startsWith('/api/auth/');
+  const api = `${environment.apiUrl}/api/`;
+
+  const protegida = request.url.startsWith(api)
+    && !request.url.startsWith(`${api}auth/`);
 
   const token = auth.obtenerToken();
 

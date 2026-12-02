@@ -1,0 +1,84 @@
+<section>
+  <div class="cabecera">
+    <div>
+      <h2>Usuarios</h2>
+      <p class="texto">Cuentas con acceso al sistema, su área y sus roles.</p>
+    </div>
+
+    <a class="boton" routerLink="nuevo">Nuevo usuario</a>
+  </div>
+
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (exito()) {
+  <p class="exito" role="status">{{ exito() }}</p>
+  }
+
+  <div class="panel">
+    <div class="campo">
+      <label for="busqueda">Buscar</label>
+      <input
+        id="busqueda"
+        #campo
+        type="search"
+        placeholder="Nombre, correo o área"
+        [value]="busqueda()"
+        (input)="busqueda.set(campo.value)"
+      >
+    </div>
+  </div>
+
+  <div class="panel lista">
+    @if (cargando()) {
+    <p class="mensaje" role="status">Cargando usuarios...</p>
+    } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Área</th>
+          <th scope="col">Roles</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (usuario of visibles(); track usuario.id) {
+        <tr>
+          <td>{{ usuario.nombres }} {{ usuario.apellidos }}</td>
+          <td>{{ usuario.correo }}</td>
+          <td>{{ usuario.area }}</td>
+          <td>{{ usuario.roles.join(', ') }}</td>
+          <td>
+            <span class="situacion" [class.inactivo]="!usuario.activo">
+              {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div class="botones">
+              <a class="boton enlace" [routerLink]="[usuario.id, 'editar']">Editar</a>
+
+              @if (!esUsuarioActual(usuario)) {
+              <button type="button" class="enlace peligro" (click)="eliminar(usuario)">
+                Eliminar
+              </button>
+              }
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="mensaje">No hay usuarios para mostrar.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,109 @@
+<section>
+  <div class="cabecera">
+    <div>
+      <h2>Prioridades</h2>
+      <p class="texto">Niveles de urgencia con los que se clasifican los requerimientos.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (exito()) {
+  <p class="exito" role="status">{{ exito() }}</p>
+  }
+
+  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() !== null ? 'Editar prioridad' : 'Nueva prioridad' }}</h3>
+
+    <div class="columnas">
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" maxlength="50">
+
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+        <small>Ingresa un nombre de hasta 50 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="nivel">Nivel</label>
+        <input id="nivel" type="number" formControlName="nivel" min="1" max="99">
+
+        @if (formulario.controls.nivel.touched && formulario.controls.nivel.invalid) {
+        <small>Ingresa un nivel entre 1 y 99.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <input id="descripcion" type="text" formControlName="descripcion" maxlength="250">
+
+        @if (formulario.controls.descripcion.touched && formulario.controls.descripcion.invalid) {
+        <small>La descripción no debe superar los 250 caracteres.</small>
+        }
+      </div>
+    </div>
+
+    <label class="casilla">
+      <input type="checkbox" formControlName="activo">
+      Prioridad activa
+    </label>
+
+    <div class="acciones">
+      @if (editandoId() !== null) {
+      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+
+      <button type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : editandoId() !== null ? 'Guardar cambios' : 'Registrar prioridad' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="panel lista">
+    @if (cargando()) {
+    <p class="mensaje" role="status">Cargando prioridades...</p>
+    } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Nivel</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (prioridad of prioridades(); track prioridad.id) {
+        <tr>
+          <td>{{ prioridad.nivel }}</td>
+          <td>{{ prioridad.nombre }}</td>
+          <td>{{ prioridad.descripcion || 'Sin descripción' }}</td>
+          <td>
+            <span class="situacion" [class.inactivo]="!prioridad.activo">
+              {{ prioridad.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div class="botones">
+              <button type="button" class="enlace" (click)="editar(prioridad)">Editar</button>
+              <button type="button" class="enlace peligro" (click)="eliminar(prioridad)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="5" class="mensaje">No hay prioridades registradas.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>

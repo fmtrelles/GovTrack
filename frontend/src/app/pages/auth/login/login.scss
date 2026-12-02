@@ -92,6 +92,19 @@ button {
   }
 }
 
+.alternativa {
+  margin: 24px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.6;
+
+  a {
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+}
+
 @media (max-width: 480px) {
   .tarjeta {
     padding: 24px;

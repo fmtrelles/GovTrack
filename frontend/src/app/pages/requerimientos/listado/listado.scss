@@ -1,27 +1,5 @@
-.cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 32px;
-  background: white;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.marca {
-  color: #1d4ed8;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.usuario {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-button,
-select {
+select,
+input {
   padding: 10px 14px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -30,12 +8,8 @@ select {
   font: inherit;
 }
 
-button {
-  cursor: pointer;
-
-  &:hover {
-    background: #f1f5f9;
-  }
+input {
+  width: 260px;
 }
 
 .contenido {
@@ -81,6 +55,12 @@ h1 {
   }
 }
 
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
 .tabla {
   overflow-x: auto;
 }
@@ -108,14 +88,19 @@ th {
   font-weight: 600;
 }
 
-.estado {
+td a {
   display: inline-block;
-  padding: 5px 9px;
+  padding: 7px 12px;
+  border: 1px solid #bfdbfe;
   border-radius: 6px;
+  color: #1d4ed8;
   background: #eff6ff;
-  color: #1e40af;
+  text-decoration: none;
   white-space: nowrap;
-  font-size: 12px;
+
+  &:hover {
+    background: #dbeafe;
+  }
 }
 
 .mensaje {
@@ -133,18 +118,6 @@ th {
 }
 
 @media (max-width: 640px) {
-  .cabecera {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 20px;
-  }
-
-  .usuario {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
   .contenido {
     padding: 24px 12px;
   }
@@ -153,43 +126,11 @@ th {
     align-items: flex-start;
     flex-direction: column;
   }
-.boton-nuevo {
-  display: inline-block;
-  margin: 12px 0;
-  padding: 12px 18px;
-  border-radius: 8px;
-  background: #1d4ed8;
-  color: white;
-  text-decoration: none;
-  font-weight: 600;
 
-  &:hover {
-    background: #1e40af;
+  .controles,
+  .controles > div,
+  input,
+  select {
+    width: 100%;
   }
-td a {
-  display: inline-block;
-  padding: 7px 12px;
-  border: 1px solid #bfdbfe;
-  border-radius: 6px;
-  color: #1d4ed8;
-  background: #eff6ff;
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover {
-    background: #dbeafe;
-  }
-td a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.icono {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-}
-}
 }

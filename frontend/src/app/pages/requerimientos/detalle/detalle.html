@@ -1,13 +1,14 @@
 <main class="contenido">
-  <a class="volver" routerLink="/requerimientos">
-    <span aria-hidden="true">←</span>
-    Volver al listado
-  </a>
+  <a class="volver" routerLink="/requerimientos">Volver al listado</a>
 
   <h1>Detalle del requerimiento</h1>
 
   @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (exito()) {
+  <p class="exito" role="status">{{ exito() }}</p>
   }
 
   @if (cargando()) {
@@ -22,7 +23,7 @@
         <h2>{{ item.titulo }}</h2>
       </div>
 
-      <span class="estado">{{ item.estado }}</span>
+      <span [class]="claseEstado(item.estado)">{{ item.estado }}</span>
     </div>
 
     <h3>Descripción</h3>
@@ -74,7 +75,7 @@
       <div>
         <dt>Fecha límite de atención</dt>
         <dd>
-          {{ (item.fechaLimiteAtencion | date:'dd/MM/yyyy HH:mm') || 'Sin definir' }}
+          {{ (item.fechaLimiteAtencion | date:'dd/MM/yyyy') || 'Sin definir' }}
         </dd>
       </div>
 
@@ -86,25 +87,101 @@
       </div>
     </dl>
 
-    @if (puedeModificar()) {
+    @if (puedeModificar() || puedeEliminar() || puedeAprobar()) {
     <div class="acciones">
-      @if (!eliminando()) {
+      @if (puedeAprobar()) {
       <a
         class="boton"
-        [routerLink]="['/requerimientos', item.id, 'editar']"
+        [routerLink]="['/requerimientos', item.id, 'aprobacion']"
       >
-        Editar
+        Revisar y aprobar
       </a>
       }
 
+      @if (puedeModificar() && !procesando()) {
+      <a
+        class="boton secundario"
+        [routerLink]="['/requerimientos', item.id, 'editar']"
+      >
+        {{ item.estado === 'OBSERVADO' ? 'Subsanar' : 'Editar' }}
+      </a>
+      }
+
+      @if (puedeEliminar()) {
       <button
         type="button"
         class="eliminar"
-        [disabled]="eliminando()"
+        [disabled]="procesando()"
         (click)="eliminar()"
       >
-        {{ eliminando() ? 'Eliminando...' : 'Eliminar' }}
+        {{ procesando() ? 'Procesando...' : 'Eliminar' }}
       </button>
+      }
+    </div>
+    }
+  </section>
+
+  @if (acciones().length > 0) {
+  <section class="panel gestion">
+    <h3>Gestionar requerimiento</h3>
+
+    <div class="campo">
+      <label for="observacion">Observación</label>
+      <textarea
+        id="observacion"
+        rows="3"
+        maxlength="800"
+        [formControl]="observacion"
+        placeholder="Describe el motivo o el detalle de la acción"
+      ></textarea>
+      <small>Obligatoria para observar, registrar la atención o anular.</small>
+    </div>
+
+    <div class="acciones">
+      @for (accion of acciones(); track accion.accion) {
+      <button
+        type="button"
+        [class.eliminar]="accion.peligro"
+        [disabled]="procesando()"
+        (click)="ejecutar(accion)"
+      >
+        {{ accion.etiqueta }}
+      </button>
+      }
+    </div>
+  </section>
+  }
+
+  <section class="panel historial">
+    <h3>Historial de seguimiento</h3>
+
+    @if (seguimientos().length === 0) {
+    <p class="vacio">Todavía no hay movimientos registrados.</p>
+    } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Usuario</th>
+          <th scope="col">Observación</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (seguimiento of seguimientos(); track seguimiento.id) {
+        <tr>
+          <td class="fecha">{{ seguimiento.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <span [class]="claseEstado(seguimiento.estadoNuevo)">{{ seguimiento.estadoNuevo }}</span>
+          </td>
+          <td>{{ seguimiento.usuario }}</td>
+          <td class="nota" [class.sin-dato]="!seguimiento.observacion">{{ seguimiento.observacion || 'Sin observación' }}</td>
+        </tr>
+        }
+        </tbody>
+      </table>
     </div>
     }
   </section>

@@ -1,0 +1,24 @@
+<main class="contenido">
+  <h1>Administración</h1>
+
+  <p class="descripcion">
+    Gestiona los usuarios del sistema y los catálogos que usan los requerimientos.
+  </p>
+
+  <nav class="pestanas" aria-label="Secciones de administración">
+    <a routerLink="usuarios" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      Usuarios
+    </a>
+    <a routerLink="areas" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      Áreas
+    </a>
+    <a routerLink="tipos" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      Tipos de requerimiento
+    </a>
+    <a routerLink="prioridades" routerLinkActive="activo" ariaCurrentWhenActive="page">
+      Prioridades
+    </a>
+  </nav>
+
+  <router-outlet></router-outlet>
+</main>

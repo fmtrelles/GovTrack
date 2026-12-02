@@ -1,9 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { finalize, forkJoin } from 'rxjs';
-import { AuthService } from '../../../services/auth.service';
 import {
   Catalogos,
+  claseEstado,
   Requerimiento,
   RequerimientoService
 } from '../../../services/requerimiento.service';
@@ -16,13 +15,25 @@ import {
 })
 export class Listado implements OnInit {
   private readonly servicio = inject(RequerimientoService);
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
 
   readonly catalogos = signal<Catalogos | null>(null);
   readonly requerimientos = signal<Requerimiento[]>([]);
+  readonly busqueda = signal('');
   readonly cargando = signal(false);
   readonly error = signal('');
+
+  readonly visibles = computed(() => {
+    const texto = this.busqueda().trim().toLowerCase();
+
+    if (!texto) {
+      return this.requerimientos();
+    }
+
+    return this.requerimientos().filter(item =>
+      [item.codigo, item.titulo, item.solicitante, item.responsable ?? '']
+        .some(valor => valor.toLowerCase().includes(texto))
+    );
+  });
 
   ngOnInit(): void {
     this.cargando.set(true);
@@ -58,15 +69,7 @@ export class Listado implements OnInit {
     });
   }
 
-  cerrarSesion(): void {
-    this.auth.cerrarSesion();
-    this.router.navigateByUrl('/login');
-  }
-  puedeCrear(): boolean {
-    return this.catalogos()?.roles.some(rol =>
-      ['SOLICITANTE', 'ADMINISTRADOR'].includes(
-        rol.replace(/^ROLE_/, '')
-      )
-    ) ?? false;
+  claseEstado(estado: string): string {
+    return claseEstado(estado);
   }
 }

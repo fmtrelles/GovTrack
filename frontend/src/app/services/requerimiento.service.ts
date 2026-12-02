@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { UsuarioSesion } from './auth.service';
 
 export interface Opcion {
   id: number;
@@ -7,9 +9,6 @@ export interface Opcion {
 }
 
 export interface Catalogos {
-  usuarioId: number;
-  nombre: string;
-  roles: string[];
   tipos: Opcion[];
   prioridades: Opcion[];
   estados: Opcion[];
@@ -20,6 +19,12 @@ export interface RequerimientoSolicitud {
   descripcion: string;
   tipoRequerimientoId: number;
   prioridadId: number;
+}
+
+export interface AprobacionSolicitud {
+  responsableId: number;
+  fechaLimiteAtencion: string;
+  observacion: string;
 }
 
 export interface Requerimiento {
@@ -44,12 +49,51 @@ export interface Requerimiento {
   fechaCierre: string | null;
 }
 
+export interface Seguimiento {
+  id: number;
+  estadoAnterior: string | null;
+  estadoNuevo: string;
+  usuario: string;
+  observacion: string | null;
+  fecha: string;
+}
+
+export type AccionRequerimiento =
+  | 'revisar'
+  | 'observar'
+  | 'iniciar-atencion'
+  | 'finalizar-atencion'
+  | 'cerrar'
+  | 'anular';
+
+export interface AccionDisponible {
+  accion: AccionRequerimiento;
+  etiqueta: string;
+  observacionObligatoria: boolean;
+  confirmacion: string | null;
+  peligro: boolean;
+}
+
+export function normalizarEstado(estado: string): string {
+  return estado
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+}
+
+export function claseEstado(estado: string): string {
+  return 'estado estado-' + normalizarEstado(estado)
+    .toLowerCase()
+    .replace(/\s+/g, '-');
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class RequerimientoService {
   private readonly http = inject(HttpClient);
-  private readonly url = '/api/requerimientos';
+  private readonly url = `${environment.apiUrl}/api/requerimientos`;
 
   listar(estadoId: string = '') {
     let params = new HttpParams();
@@ -62,11 +106,21 @@ export class RequerimientoService {
   }
 
   obtenerCatalogos() {
-    return this.http.get<Catalogos>('/api/catalogos');
+    return this.http.get<Catalogos>(`${environment.apiUrl}/api/catalogos`);
+  }
+
+  listarResponsables() {
+    return this.http.get<Opcion[]>(
+      `${environment.apiUrl}/api/usuarios/responsables`
+    );
   }
 
   buscarPorId(id: number) {
     return this.http.get<Requerimiento>(`${this.url}/${id}`);
+  }
+
+  listarSeguimientos(id: number) {
+    return this.http.get<Seguimiento[]>(`${this.url}/${id}/seguimientos`);
   }
 
   registrar(datos: RequerimientoSolicitud) {
@@ -81,27 +135,152 @@ export class RequerimientoService {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 
-  puedeCrear(usuario: Catalogos): boolean {
-    return usuario.roles.some(rol =>
-      ['SOLICITANTE', 'ADMINISTRADOR'].includes(
-        rol.replace(/^ROLE_/, '')
-      )
+  aprobar(id: number, datos: AprobacionSolicitud) {
+    return this.http.patch<Requerimiento>(`${this.url}/${id}/aprobar`, datos);
+  }
+
+  ejecutarAccion(
+    id: number,
+    accion: AccionRequerimiento,
+    observacion: string
+  ) {
+    return this.http.patch<Requerimiento>(
+      `${this.url}/${id}/${accion}`,
+      { observacion }
     );
   }
 
+  puedeCrear(usuario: UsuarioSesion | null): boolean {
+    return this.tieneRol(usuario, 'SOLICITANTE', 'ADMINISTRADOR');
+  }
+
   puedeModificar(
-    usuario: Catalogos,
+    usuario: UsuarioSesion | null,
     requerimiento: Requerimiento
   ): boolean {
-    const roles = usuario.roles.map(rol => rol.replace(/^ROLE_/, ''));
+    return this.esPropietarioOAdministrador(usuario, requerimiento)
+      && this.estaEn(requerimiento, 'REGISTRADO', 'OBSERVADO');
+  }
 
-    const autorizado = roles.includes('ADMINISTRADOR')
+  puedeEliminar(
+    usuario: UsuarioSesion | null,
+    requerimiento: Requerimiento
+  ): boolean {
+    return this.esPropietarioOAdministrador(usuario, requerimiento)
+      && this.estaEn(requerimiento, 'REGISTRADO');
+  }
+
+  puedeAprobar(
+    usuario: UsuarioSesion | null,
+    requerimiento: Requerimiento
+  ): boolean {
+    if (!usuario || !this.estaEn(requerimiento, 'REGISTRADO')) {
+      return false;
+    }
+
+    return this.tieneRol(usuario, 'ADMINISTRADOR')
       || (
-        roles.includes('SOLICITANTE')
-        && usuario.usuarioId === requerimiento.solicitanteId
+        this.tieneRol(usuario, 'SUPERVISOR')
+        && usuario.usuarioId !== requerimiento.solicitanteId
       );
+  }
 
-    return autorizado
-      && requerimiento.estado.toUpperCase() === 'REGISTRADO';
+  accionesDisponibles(
+    usuario: UsuarioSesion | null,
+    requerimiento: Requerimiento
+  ): AccionDisponible[] {
+    if (!usuario) {
+      return [];
+    }
+
+    const acciones: AccionDisponible[] = [];
+
+    const administrador = this.tieneRol(usuario, 'ADMINISTRADOR');
+    const supervisa = administrador || this.tieneRol(usuario, 'SUPERVISOR');
+
+    const responsable = administrador || (
+      this.tieneRol(usuario, 'RESPONSABLE')
+      && usuario.usuarioId === requerimiento.responsableId
+    );
+
+    const propietario = this.tieneRol(usuario, 'SOLICITANTE')
+      && usuario.usuarioId === requerimiento.solicitanteId;
+
+    if (responsable && this.estaEn(requerimiento, 'DERIVADO')) {
+      acciones.push(this.accion('revisar', 'Recibir para revisión', false));
+    }
+
+    if (responsable && this.estaEn(requerimiento, 'EN REVISIÓN')) {
+      acciones.push(this.accion('iniciar-atencion', 'Iniciar atención', false));
+      acciones.push(this.accion('observar', 'Observar', true));
+    }
+
+    if (responsable && this.estaEn(requerimiento, 'EN ATENCIÓN')) {
+      acciones.push(this.accion('finalizar-atencion', 'Registrar atención', true));
+    }
+
+    if ((supervisa || propietario) && this.estaEn(requerimiento, 'ATENDIDO')) {
+      acciones.push(this.accion('cerrar', 'Dar conformidad y cerrar', false));
+    }
+
+    const anulablePorSupervision = supervisa && this.estaEn(
+      requerimiento,
+      'REGISTRADO',
+      'DERIVADO',
+      'EN REVISIÓN',
+      'OBSERVADO',
+      'EN ATENCIÓN'
+    );
+
+    const anulablePorSolicitante = propietario
+      && this.estaEn(requerimiento, 'OBSERVADO');
+
+    if (anulablePorSupervision || anulablePorSolicitante) {
+      acciones.push({
+        ...this.accion('anular', 'Anular', true),
+        confirmacion: `¿Deseas anular el requerimiento ${requerimiento.codigo}? Esta acción no se puede deshacer.`,
+        peligro: true
+      });
+    }
+
+    return acciones;
+  }
+
+  estaEn(requerimiento: Requerimiento, ...estados: string[]): boolean {
+    const actual = normalizarEstado(requerimiento.estado);
+
+    return estados.some(estado => normalizarEstado(estado) === actual);
+  }
+
+  private accion(
+    accion: AccionRequerimiento,
+    etiqueta: string,
+    observacionObligatoria: boolean
+  ): AccionDisponible {
+    return {
+      accion,
+      etiqueta,
+      observacionObligatoria,
+      confirmacion: null,
+      peligro: false
+    };
+  }
+
+  private esPropietarioOAdministrador(
+    usuario: UsuarioSesion | null,
+    requerimiento: Requerimiento
+  ): boolean {
+    return this.tieneRol(usuario, 'ADMINISTRADOR')
+      || (
+        this.tieneRol(usuario, 'SOLICITANTE')
+        && usuario?.usuarioId === requerimiento.solicitanteId
+      );
+  }
+
+  private tieneRol(
+    usuario: UsuarioSesion | null,
+    ...roles: string[]
+  ): boolean {
+    return usuario?.roles.some(rol => roles.includes(rol)) ?? false;
   }
 }

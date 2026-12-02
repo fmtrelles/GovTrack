@@ -1,0 +1,98 @@
+<section>
+  <div class="cabecera">
+    <div>
+      <h2>Tipos de requerimiento</h2>
+      <p class="texto">Clasificación de los requerimientos que registran los solicitantes.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (exito()) {
+  <p class="exito" role="status">{{ exito() }}</p>
+  }
+
+  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() !== null ? 'Editar tipo' : 'Nuevo tipo' }}</h3>
+
+    <div class="columnas">
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre" maxlength="80">
+
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+        <small>Ingresa un nombre de hasta 80 caracteres.</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <input id="descripcion" type="text" formControlName="descripcion" maxlength="250">
+
+        @if (formulario.controls.descripcion.touched && formulario.controls.descripcion.invalid) {
+        <small>La descripción no debe superar los 250 caracteres.</small>
+        }
+      </div>
+    </div>
+
+    <label class="casilla">
+      <input type="checkbox" formControlName="activo">
+      Tipo activo
+    </label>
+
+    <div class="acciones">
+      @if (editandoId() !== null) {
+      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+
+      <button type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : editandoId() !== null ? 'Guardar cambios' : 'Registrar tipo' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="panel lista">
+    @if (cargando()) {
+    <p class="mensaje" role="status">Cargando tipos...</p>
+    } @else {
+    <div class="tabla">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (tipo of tipos(); track tipo.id) {
+        <tr>
+          <td>{{ tipo.nombre }}</td>
+          <td>{{ tipo.descripcion || 'Sin descripción' }}</td>
+          <td>
+            <span class="situacion" [class.inactivo]="!tipo.activo">
+              {{ tipo.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div class="botones">
+              <button type="button" class="enlace" (click)="editar(tipo)">Editar</button>
+              <button type="button" class="enlace peligro" (click)="eliminar(tipo)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="4" class="mensaje">No hay tipos registrados.</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>
