@@ -14,5 +14,6 @@ public class AuthRespuestaDTO {
     private String correo;
     private Long usuarioId;
     private String nombre;
+    private String area;
     private List<String> roles;
 }

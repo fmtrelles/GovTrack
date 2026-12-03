@@ -11,6 +11,9 @@
         <div class="identidad">
           <span class="nombre-usuario">{{ datos.nombre }}</span>
           <span class="rol">{{ roles() }}</span>
+          @if (datos.area) {
+          <span class="area">{{ datos.area }}</span>
+          }
         </div>
         }
 

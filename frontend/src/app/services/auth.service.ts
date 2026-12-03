@@ -22,6 +22,7 @@ interface AuthRespuesta {
   correo: string;
   usuarioId: number;
   nombre: string;
+  area: string;
   roles: string[];
 }
 
@@ -29,6 +30,7 @@ export interface UsuarioSesion {
   usuarioId: number;
   nombre: string;
   correo: string;
+  area: string;
   roles: string[];
 }
 
@@ -98,6 +100,7 @@ export class AuthService {
       usuarioId: respuesta.usuarioId,
       nombre: respuesta.nombre,
       correo: respuesta.correo,
+      area: respuesta.area,
       roles: respuesta.roles
     };
 

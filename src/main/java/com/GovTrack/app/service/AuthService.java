@@ -169,6 +169,7 @@ public class AuthService {
                 detalles.getUsername(),
                 usuario.getId(),
                 usuario.getNombres() + " " + usuario.getApellidos(),
+                usuario.getArea().getNombre(),
                 roles
         );
     }
