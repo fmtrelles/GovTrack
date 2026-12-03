@@ -35,7 +35,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String ruta = request.getServletPath();
 
         return "/api/auth/login".equals(ruta)
-                || "/api/auth/register".equals(ruta);
+                || "/api/auth/register".equals(ruta)
+                || "/api/areas/activas".equals(ruta);
     }
 
     @Override

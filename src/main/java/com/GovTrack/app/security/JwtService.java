@@ -23,7 +23,12 @@ public class JwtService {
             @Value("${jwt.secret}") String secreto,
             @Value("${jwt.expiration-seconds}") long duracionSegundos) {
 
-        this.clave = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secreto));
+        if (secreto == null || secreto.isBlank()) {
+            throw new IllegalStateException(
+                    "Debes configurar JWT_SECRET con una clave Base64 de al menos 256 bits");
+        }
+
+        this.clave = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secreto.trim()));
 
         if (duracionSegundos <= 0) {
             throw new IllegalArgumentException(

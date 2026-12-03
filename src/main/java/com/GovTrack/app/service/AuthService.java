@@ -17,6 +17,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -146,11 +148,28 @@ public class AuthService {
         }
     }
 
-    private AuthRespuestaDTO crearRespuesta(UserDetails usuario) {
+    private AuthRespuestaDTO crearRespuesta(UserDetails detalles) {
+        Usuario usuario = usuarioRepository
+                .findByCorreoIgnoreCase(detalles.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Correo o contraseña incorrectos, o cuenta no habilitada"
+                ));
+
+        List<String> roles = detalles.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(rol -> rol.replaceFirst("^ROLE_", ""))
+                .sorted()
+                .toList();
+
         return new AuthRespuestaDTO(
-                jwtService.generarToken(usuario),
+                jwtService.generarToken(detalles),
                 "Bearer",
-                usuario.getUsername()
+                detalles.getUsername(),
+                usuario.getId(),
+                usuario.getNombres() + " " + usuario.getApellidos(),
+                roles
         );
     }
 

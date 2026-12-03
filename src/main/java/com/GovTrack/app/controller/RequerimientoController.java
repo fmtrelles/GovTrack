@@ -1,7 +1,10 @@
 package com.GovTrack.app.controller;
 
+import com.GovTrack.app.dto.AprobacionDTO;
+import com.GovTrack.app.dto.ObservacionDTO;
 import com.GovTrack.app.dto.RequerimientoRegistroDTO;
 import com.GovTrack.app.dto.RequerimientoRespuestaDTO;
+import com.GovTrack.app.dto.SeguimientoRespuestaDTO;
 import com.GovTrack.app.service.RequerimientoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -70,5 +73,92 @@ public class RequerimientoController {
         requerimientoService.eliminar(id, autenticacion);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/seguimientos")
+    public ResponseEntity<List<SeguimientoRespuestaDTO>> listarSeguimientos(
+            @PathVariable Long id,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.listarSeguimientos(id, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/aprobar")
+    public ResponseEntity<RequerimientoRespuestaDTO> aprobar(
+            @PathVariable Long id,
+            @Valid @RequestBody AprobacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.aprobar(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/observar")
+    public ResponseEntity<RequerimientoRespuestaDTO> observar(
+            @PathVariable Long id,
+            @Valid @RequestBody ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.observar(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/revisar")
+    public ResponseEntity<RequerimientoRespuestaDTO> revisar(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.revisar(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/iniciar-atencion")
+    public ResponseEntity<RequerimientoRespuestaDTO> iniciarAtencion(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.iniciarAtencion(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/finalizar-atencion")
+    public ResponseEntity<RequerimientoRespuestaDTO> finalizarAtencion(
+            @PathVariable Long id,
+            @Valid @RequestBody ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.finalizarAtencion(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/cerrar")
+    public ResponseEntity<RequerimientoRespuestaDTO> cerrar(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.cerrar(id, dto, autenticacion)
+        );
+    }
+
+    @PatchMapping("/{id}/anular")
+    public ResponseEntity<RequerimientoRespuestaDTO> anular(
+            @PathVariable Long id,
+            @Valid @RequestBody ObservacionDTO dto,
+            Authentication autenticacion) {
+
+        return ResponseEntity.ok(
+                requerimientoService.anular(id, dto, autenticacion)
+        );
     }
 }
